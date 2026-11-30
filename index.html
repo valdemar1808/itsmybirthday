@@ -146,7 +146,7 @@
     .btn-pine { background: var(--pine); color: #fff8ee; }
     .btn-gold { background: var(--gold); color: var(--ink); }
     .btn-ghost { background: var(--paper-dark); color: var(--ink); }
-    .btn-sm { padding: 8px 10px; font-size: 13px; }
+    .btn-sm { padding: 8px 8px; font-size: 12px; }
 
     .screen { display: none; animation: fadeIn 0.3s ease; }
     .screen.active { display: block; }
@@ -280,7 +280,7 @@
       font-style: italic;
     }
 
-    /* Cake & Candles (Tap / Swipe only) */
+    /* Cake & Candles */
     .cake-wrap {
       background: #1b3630;
       border-radius: 12px;
@@ -667,11 +667,32 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 6px 0 10px;
+      margin: 4px 0 8px;
       font-size: 12px;
       font-family: 'PT Mono', monospace;
     }
     .slider-row input[type="range"] { flex: 1; accent-color: var(--red); }
+    .meme-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .meme-chip {
+      padding: 8px 6px;
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      background: var(--paper-dark);
+      font-family: 'PT Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .meme-chip.active {
+      background: var(--red);
+      color: #fff8ee;
+    }
   </style>
 </head>
 <body>
@@ -736,7 +757,7 @@
       </div>
     </section>
 
-    <!-- SCREEN 3: BLOW 25 CANDLES (ALWAYS RESETS ON ENTER) -->
+    <!-- SCREEN 3: BLOW 25 CANDLES -->
     <section class="screen" id="screenCandles">
       <div class="card">
         <div class="stamp-badge">Праздничный ритуал • 25 лет</div>
@@ -897,32 +918,34 @@
         </div>
       </div>
 
-      <!-- TAB 4: PHOTOBOOTH (SEAMLESS NEURAL BLEND) -->
+      <!-- TAB 4: MEME PHOTOBOOTH (5 PARODY MEMES WITH FACE SWAP) -->
       <div class="tab-pane" id="tabPhoto">
         <div class="card">
-          <div class="stamp-badge">4-я программа • Нейро-фотоателье</div>
-          <h2>Совместный кадр с именинником</h2>
-          <p class="muted">Загрузи своё селфи — нейро-фильтр плавно объединит вас в одном кадре с именинником без рамок и склеек!</p>
+          <div class="stamp-badge">4-я программа • Мем-фотоателье</div>
+          <h2>Вставь лица в культовые мемы</h2>
+          <p class="muted">Загрузи своё селфи — мы подставим твоё лицо и лицо именинника в известные мемы!</p>
           <input type="file" id="boothInput" accept="image/*" capture="user" onchange="loadBoothGuestPhoto()" />
 
-          <div style="display:flex; gap:6px; margin-bottom:8px;">
-            <button class="btn btn-ghost btn-sm" onclick="setBoothScene('party')">Огонёк</button>
-            <button class="btn btn-ghost btn-sm" onclick="setBoothScene('retro')">Открытка</button>
-            <button class="btn btn-ghost btn-sm" onclick="setBoothScene('gold')">Юбилей 25</button>
+          <div class="meme-selector" id="memeSelector">
+            <button class="meme-chip active" onclick="selectMeme(0, this)">1. Мой пездюк</button>
+            <button class="meme-chip" onclick="selectMeme(1, this)">2. Оглянулся на баню</button>
+            <button class="meme-chip" onclick="selectMeme(2, this)">3. Спор за столом</button>
+            <button class="meme-chip" onclick="selectMeme(3, this)">4. Два пассажира</button>
+            <button class="meme-chip" style="grid-column: span 2;" onclick="selectMeme(4, this)">5. Тост за спину без боли</button>
           </div>
-          <div style="display:flex; gap:6px; margin-bottom:8px;">
-            <button class="btn btn-ghost btn-sm" onclick="setCompanion(2)">Образ 1</button>
-            <button class="btn btn-ghost btn-sm" onclick="setCompanion(4)">Образ 2</button>
-            <button class="btn btn-ghost btn-sm" onclick="setCompanion(5)">Образ 3</button>
+
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <button class="btn btn-pine btn-sm" onclick="swapMemeRoles()">⇄ Поменять нас местами</button>
           </div>
+
           <div class="slider-row">
-            <span>Масштаб фото:</span>
-            <input type="range" id="boothZoom" min="0.7" max="1.6" step="0.05" value="1.0" oninput="renderPhotobooth()" />
+            <span>Размер лица:</span>
+            <input type="range" id="boothZoom" min="0.65" max="1.6" step="0.05" value="1.0" oninput="renderPhotobooth()" />
           </div>
-          <p class="muted" style="font-size:11px; margin-top:-6px;">Подвинь своё фото пальцем прямо по кадру, чтобы встать плечом к плечу</p>
+          <p class="muted" style="font-size:11px; margin-top:-4px;">Подправь своё лицо пальцем прямо на меме, если нужно</p>
 
           <canvas id="boothCanvas" width="640" height="640" style="width:100%; border-radius:12px; border:2px solid var(--ink); display:block; margin-bottom:10px; touch-action:none;"></canvas>
-          <button class="btn btn-gold" onclick="downloadBooth()">Сохранить совместное фото</button>
+          <button class="btn btn-gold" onclick="downloadBooth()">Скачать готовый мем</button>
         </div>
       </div>
     </section>
@@ -933,7 +956,7 @@
     <button class="tv-btn active" onclick="switchTab('tabHome', this)">1. Главная</button>
     <button class="tv-btn" onclick="switchTab('tabGames', this)">2. Игры</button>
     <button class="tv-btn" onclick="switchTab('tabParty', this)">3. Огонёк</button>
-    <button class="tv-btn" onclick="switchTab('tabPhoto', this)">4. Фото</button>
+    <button class="tv-btn" onclick="switchTab('tabPhoto', this)">4. Мемы</button>
   </nav>
 
   <script>
@@ -1084,7 +1107,7 @@
       vid.play().catch(() => {});
     }
 
-    // --- 3. CANDLES (ALWAYS FRESH ON EVERY VISIT) ---
+    // --- 3. CANDLES ---
     let candlesOut = 0;
     let candleSwipeBound = false;
 
@@ -1388,7 +1411,7 @@
       document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
     }
 
-    // --- STAGE 3A: FILMSTRIP SWIPE CARDS (LESS OBVIOUS FACTS & TRAVELS) ---
+    // --- STAGE 3A: FILMSTRIP SWIPE CARDS ---
     const SWIPE_CARDS = [
       { text: 'За последний год в маршрутах побывало больше десятка городов и несколько зарубежных стран', mustAgree: true },
       { text: 'В школьные годы именинник втихаря уехал за 300 км на 1 день, никому не сказав', mustAgree: false },
@@ -1510,7 +1533,7 @@
       });
     }
 
-    // --- STAGE 3C: QUIZ WITH SCRATCH-OFF HINTS (LESS OBVIOUS FACTS & YEAR HIGHLIGHTS) ---
+    // --- STAGE 3C: QUIZ WITH SCRATCH-OFF HINTS ---
     const QUIZ_DATA = [
       {
         q: 'Какой главный географический итог года у именинника?',
@@ -1627,20 +1650,96 @@
       window.onpointerup = () => { scratching = false; };
     }
 
-    // --- STAGE 3D: UPGRADED SEAMLESS NEURAL STUDIO PHOTOBOOTH ---
-    let companionRefId = 2;
-    let boothScene = 'party';
+    // --- STAGE 3D: 5 ORIGINAL CLASSIC MEMES FACE-SWAP STUDIO (NO AI TEMPLATES, NO VIOLENCE) ---
+    const MEME_TEMPLATES = [
+      {
+        title: '1. Мой пездюк',
+        // Classic original meme image (CORS-friendly mirror) with local photo fallback
+        src: 'https://i.imgflip.com/30b1gx.jpg',
+        topText: 'КОГДА ПРИВЁЛ ДРУГА',
+        bottomText: 'НА МОИ 25 ЛЕТ • МОЙ ПЕЗДЮК',
+        hostPhoto: 'assets/ref/3.jpg',
+        hostCrop: { sx: 0.18, sy: 0.18, sw: 0.64 },
+        slots: [
+          { x: 220, y: 185, rx: 58, ry: 74, rot: -0.04 },
+          { x: 430, y: 245, rx: 54, ry: 68, rot: 0.05 }
+        ],
+        fallbackScene: 'yard'
+      },
+      {
+        title: '2. Оглянулся на баню и стол',
+        src: 'https://i.imgflip.com/1ur9b0.jpg',
+        topText: 'ОБЕЩАЛ ЗАЙТИ НА ПОЛЧАСА',
+        bottomText: 'УВИДЕЛ БАНЮ, ЛАЗАНЬЮ И МОРС',
+        hostPhoto: 'assets/ref/2.jpg',
+        hostCrop: { sx: 0.22, sy: 0.14, sw: 0.56 },
+        slots: [
+          { x: 495, y: 245, rx: 46, ry: 58, rot: 0.05 },
+          { x: 355, y: 210, rx: 52, ry: 64, rot: -0.08 }
+        ],
+        fallbackScene: 'street'
+      },
+      {
+        title: '3. Спор за праздничным столом',
+        src: 'https://i.imgflip.com/345v97.jpg',
+        topText: 'ГОСТЬ В 22:00: ПОРА ДОМОЙ!',
+        bottomText: 'ИМЕНИННИК В 00:00 ЗА ЛАЗАНЬЕЙ:',
+        hostPhoto: 'assets/child/1.jpg',
+        hostCrop: { sx: 0.44, sy: 0.52, sw: 0.36 },
+        slots: [
+          { x: 485, y: 295, rx: 64, ry: 76, rot: 0.03 },
+          { x: 165, y: 235, rx: 58, ry: 72, rot: -0.06 }
+        ],
+        fallbackScene: 'table'
+      },
+      {
+        title: '4. Два пассажира в автобусе',
+        src: 'https://i.imgflip.com/5c7lwq.png',
+        topText: 'ОПОЗДАЛ И ПОШЁЛ В БАНЮ  |  ПРИШЁЛ В 11:00',
+        bottomText: 'ОБА СЧАСТЛИВЫ НА 25-ЛЕТИИ!',
+        hostPhoto: 'assets/ref/4.jpg',
+        hostCrop: { sx: 0.22, sy: 0.18, sw: 0.56 },
+        slots: [
+          { x: 470, y: 270, rx: 56, ry: 70, rot: 0.04 },
+          { x: 170, y: 275, rx: 56, ry: 70, rot: -0.04 }
+        ],
+        fallbackScene: 'bus'
+      },
+      {
+        title: '5. Тост за 25 лет (Ди Каприо)',
+        src: 'https://i.imgflip.com/43a45p.png',
+        topText: 'КОГДА В 25 ЛЕТ СПИНА НЕ БОЛИТ',
+        bottomText: 'ТЬФУ-ТЬФУ-ТЬФУ • ЗА ЭТО ВЫПЬЕМ!',
+        hostPhoto: 'assets/ref/5.jpg',
+        hostCrop: { sx: 0.24, sy: 0.16, sw: 0.52 },
+        slots: [
+          { x: 225, y: 245, rx: 60, ry: 75, rot: -0.04 },
+          { x: 430, y: 255, rx: 58, ry: 72, rot: 0.05 }
+        ],
+        fallbackScene: 'toast'
+      }
+    ];
+
+    let currentMemeIdx = 0;
+    let swapRoles = false;
     let guestBoothImg = null;
     let guestOffsetX = 0;
     let guestOffsetY = 0;
     let boothEventsBound = false;
 
-    function setCompanion(id) {
-      companionRefId = id;
+    function selectMeme(idx, btn) {
+      currentMemeIdx = idx;
+      guestOffsetX = 0;
+      guestOffsetY = 0;
+      document.querySelectorAll('.meme-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
       renderPhotobooth();
     }
-    function setBoothScene(sc) {
-      boothScene = sc;
+
+    function swapMemeRoles() {
+      swapRoles = !swapRoles;
+      guestOffsetX = 0;
+      guestOffsetY = 0;
       renderPhotobooth();
     }
 
@@ -1681,42 +1780,108 @@
       window.addEventListener('pointerup', () => { dragging = false; });
     }
 
-    function createFeatheredPortrait(img, targetW, targetH, zoom, offX, offY) {
+    function drawHeadSwap(ctx, img, slot, cropCfg, zoom, offX, offY, placeholderLabel) {
+      const rx = slot.rx * zoom;
+      const ry = slot.ry * zoom;
+      const cx = slot.x + offX;
+      const cy = slot.y + offY;
+
       const off = document.createElement('canvas');
-      off.width = targetW;
-      off.height = targetH;
+      off.width = Math.ceil(rx * 2.4);
+      off.height = Math.ceil(ry * 2.4);
       const octx = off.getContext('2d');
+      const ocx = off.width / 2;
+      const ocy = off.height / 2;
+
+      octx.save();
+      octx.beginPath();
+      octx.ellipse(ocx, ocy, rx, ry, 0, 0, Math.PI * 2);
+      octx.clip();
 
       if (img && img.complete && img.naturalWidth) {
-        const scale = Math.max(targetW / img.width, targetH / img.height) * zoom;
-        const dw = img.width * scale;
-        const dh = img.height * scale;
-        const dx = (targetW - dw) / 2 + offX;
-        const dy = (targetH - dh) * 0.25 + offY;
-        octx.drawImage(img, dx, dy, dw, dh);
+        if (cropCfg) {
+          const sx = img.width * cropCfg.sx;
+          const sy = img.height * cropCfg.sy;
+          const sw = img.width * cropCfg.sw;
+          const sh = sw * (ry / rx);
+          octx.drawImage(img, sx, sy, sw, sh, ocx - rx, ocy - ry, rx * 2, ry * 2);
+        } else {
+          const scale = Math.max((rx * 2) / img.width, (ry * 2) / img.height) * 1.25;
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          octx.drawImage(img, ocx - dw / 2, ocy - dh * 0.42, dw, dh);
+        }
       } else {
-        octx.fillStyle = '#36584f';
-        octx.fillRect(0, 0, targetW, targetH);
-        octx.fillStyle = '#f7efe0';
-        octx.font = 'bold 18px Georgia';
+        octx.fillStyle = '#eadcc3';
+        octx.fillRect(ocx - rx, ocy - ry, rx * 2, ry * 2);
+        octx.fillStyle = '#241914';
+        octx.font = 'bold 14px monospace';
         octx.textAlign = 'center';
-        octx.fillText('Загрузи селфи', targetW / 2, targetH / 2 - 8);
-        octx.font = '14px Georgia';
-        octx.fillText('и встань рядом!', targetW / 2, targetH / 2 + 16);
+        octx.fillText(placeholderLabel, ocx, ocy + 5);
       }
+      octx.restore();
 
       octx.globalCompositeOperation = 'destination-in';
-      const grad = octx.createRadialGradient(
-        targetW * 0.5, targetH * 0.48, targetW * 0.26,
-        targetW * 0.5, targetH * 0.50, targetW * 0.52
-      );
+      const grad = octx.createRadialGradient(ocx, ocy, rx * 0.72, ocx, ocy, Math.max(rx, ry) * 1.05);
       grad.addColorStop(0, 'rgba(0,0,0,1)');
-      grad.addColorStop(0.72, 'rgba(0,0,0,0.92)');
+      grad.addColorStop(0.84, 'rgba(0,0,0,0.95)');
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       octx.fillStyle = grad;
-      octx.fillRect(0, 0, targetW, targetH);
+      octx.fillRect(0, 0, off.width, off.height);
 
-      return off;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(slot.rot || 0);
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 10;
+      ctx.drawImage(off, -ocx, -ocy);
+      ctx.restore();
+    }
+
+    function drawMemeCaption(ctx, text, x, y, maxW, fontSize) {
+      ctx.save();
+      ctx.font = `900 ${fontSize}px Impact, "Arial Black", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#000000';
+      ctx.strokeText(text, x, y, maxW);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(text, x, y, maxW);
+      ctx.restore();
+    }
+
+    function drawOriginalFallbackScene(ctx, W, H, meme) {
+      // Clean comic-style original backdrop if offline/blocked
+      const palettes = {
+        yard: ['#4a6b82', '#263845'],
+        street: ['#3b6e5c', '#18332a'],
+        table: ['#7a3b2e', '#331610'],
+        bus: ['#354f6b', '#162330'],
+        toast: ['#6b4c1e', '#261a08']
+      };
+      const pal = palettes[meme.fallbackScene] || ['#1e4d3b', '#0d1f1c'];
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, pal[0]);
+      g.addColorStop(1, pal[1]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      if (meme.fallbackScene === 'table' || meme.fallbackScene === 'bus') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(W / 2, 80);
+        ctx.lineTo(W / 2, H - 80);
+        ctx.stroke();
+      }
+
+      meme.slots.forEach((s, idx) => {
+        ctx.fillStyle = idx === 0 ? '#1b1715' : '#b82924';
+        ctx.beginPath();
+        ctx.ellipse(s.x, s.y + 165, 92, 115, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+      });
     }
 
     function renderPhotobooth() {
@@ -1724,78 +1889,54 @@
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const W = canvas.width, H = canvas.height;
+      const meme = MEME_TEMPLATES[currentMemeIdx];
       const zoom = parseFloat(document.getElementById('boothZoom')?.value || '1.0');
 
-      const compImg = new Image();
-      compImg.src = `assets/ref/${companionRefId}.jpg`;
+      const tplImg = new Image();
+      tplImg.crossOrigin = 'anonymous';
+      tplImg.src = meme.src;
+
+      const hostImg = new Image();
+      hostImg.src = meme.hostPhoto;
 
       const paint = () => {
-        const bg = ctx.createRadialGradient(W / 2, H * 0.42, 40, W / 2, H * 0.5, W * 0.75);
-        if (boothScene === 'party') {
-          bg.addColorStop(0, '#27594d');
-          bg.addColorStop(1, '#0d1f1c');
-        } else if (boothScene === 'retro') {
-          bg.addColorStop(0, '#6e352c');
-          bg.addColorStop(1, '#241412');
+        if (tplImg.complete && tplImg.naturalWidth) {
+          // Cover-crop original meme photo into 640x640 canvas
+          const scale = Math.max(W / tplImg.width, H / tplImg.height);
+          const dw = tplImg.width * scale;
+          const dh = tplImg.height * scale;
+          ctx.drawImage(tplImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
         } else {
-          bg.addColorStop(0, '#5c461e');
-          bg.addColorStop(1, '#1c160b');
-        }
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, W, H);
-
-        for (let i = 0; i < 28; i++) {
-          ctx.fillStyle = i % 3 === 0 ? 'rgba(255, 215, 100, 0.18)' : (i % 3 === 1 ? 'rgba(255, 110, 95, 0.14)' : 'rgba(130, 240, 190, 0.12)');
-          ctx.beginPath();
-          ctx.arc((i * 89) % W, 70 + ((i * 151) % (H - 130)), 12 + (i % 5) * 9, 0, Math.PI * 2);
-          ctx.fill();
+          drawOriginalFallbackScene(ctx, W, H, meme);
         }
 
-        const portW = 350, portH = 440;
-        const leftFeather = createFeatheredPortrait(guestBoothImg, portW, portH, zoom, guestOffsetX, guestOffsetY);
-        const rightFeather = createFeatheredPortrait(compImg, portW, portH, 1.08, 0, 0);
+        const hostSlot = swapRoles ? meme.slots[1] : meme.slots[0];
+        const guestSlot = swapRoles ? meme.slots[0] : meme.slots[1];
 
-        ctx.drawImage(leftFeather, 14, 108);
-        ctx.drawImage(rightFeather, 276, 108);
+        drawHeadSwap(ctx, hostImg, hostSlot, meme.hostCrop, 1.0, 0, 0, 'Я');
+        drawHeadSwap(ctx, guestBoothImg, guestSlot, null, zoom, guestOffsetX, guestOffsetY, 'ТЫ');
 
-        const unifiedGrade = ctx.createLinearGradient(0, 0, W, H);
-        unifiedGrade.addColorStop(0, 'rgba(255, 210, 140, 0.12)');
-        unifiedGrade.addColorStop(1, 'rgba(184, 41, 36, 0.10)');
-        ctx.fillStyle = unifiedGrade;
-        ctx.fillRect(0, 0, W, H);
-
-        for (let i = 0; i < 18; i++) {
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 224, 115, 0.65)' : 'rgba(255, 255, 255, 0.55)';
-          ctx.beginPath();
-          ctx.arc((i * 113 + 30) % W, (i * 97 + 60) % H, 2.5 + (i % 3), 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.strokeStyle = '#d4a13b';
-        ctx.lineWidth = 10;
-        ctx.strokeRect(10, 10, W - 20, H - 20);
-
-        ctx.fillStyle = 'rgba(247, 239, 224, 0.94)';
-        ctx.fillRect(34, H - 78, W - 68, 46);
-        ctx.strokeStyle = '#b82924';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(34, H - 78, W - 68, 46);
-
-        ctx.fillStyle = '#241914';
-        ctx.font = 'bold 19px Georgia';
-        ctx.textAlign = 'center';
-        ctx.fillText('ЮБИЛЕЙНЫЙ ОГОНЁК • 25 ЛЕТ • 19–20.12.2026', W / 2, H - 48);
+        drawMemeCaption(ctx, meme.topText, W / 2, 52, W - 36, 30);
+        drawMemeCaption(ctx, meme.bottomText, W / 2, H - 26, W - 36, 30);
       };
 
-      if (compImg.complete) paint();
-      else compImg.onload = paint;
+      let pending = 2;
+      const done = () => { if (--pending <= 0) paint(); };
+      tplImg.onload = done;
+      tplImg.onerror = done;
+      hostImg.onload = done;
+      hostImg.onerror = done;
     }
 
     function downloadBooth() {
-      const link = document.createElement('a');
-      link.download = 'Sovmestnoe_foto_25_let.png';
-      link.href = document.getElementById('boothCanvas').toDataURL('image/png');
-      link.click();
+      try {
+        const link = document.createElement('a');
+        link.download = `Mem_25_let_${currentMemeIdx + 1}.png`;
+        link.href = document.getElementById('boothCanvas').toDataURL('image/png');
+        link.click();
+      } catch (e) {
+        alert('Сделай скриншот экрана, чтобы сохранить этот мем!');
+      }
     }
 
     // --- STAGE 4 & 5: ALL 8 MINI-GAMES + LOCAL LEADERBOARD ---
@@ -2267,7 +2408,7 @@
         cont.appendChild(grid);
       }
 
-      // 8. DEFUSE GIFT (LESS OBVIOUS FACTS & YEAR HIGHLIGHTS)
+      // 8. DEFUSE GIFT
       else if (type === 'bomb') {
         title.textContent = '💣 Разминируй подарок';
         desc.textContent = 'Перережь правильный провод за 10 секунд, ответив на вопрос о малоизвестных фактах!';
@@ -2281,7 +2422,7 @@
           { q: 'Любимое блюдо и напиток именинника?', wires: ['Лазанья и морс (Синий)', 'Окрошка и квас (Красный)', 'Суши и чай (Зелёный)'], ok: 0 },
           { q: 'Какой посёлок именинник считает центром вселенной?', wires: ['Шушенское (Синий)', 'Ярега (Красный)', 'Барвиха (Зелёный)'], ok: 1 },
           { q: 'Какая фраза звучит, когда кто-то внезапно меняет планы?', wires: ['«А я думала, сова!» (Синий)', '«Ну такое...» (Красный)', '«Где мои ключи?» (Зелёный)'], ok: 0 },
-          { q: 'Что отличало поездки именинника в этом году?', wires: ['Новые города и зарубежные страны (Синий)', 'Только дача (Красный)', 'Полный домоседство (Зелёный)'], ok: 0 },
+          { q: 'Что отличало поездки именинника в этом году?', wires: ['Новые города и зарубежные страны (Синий)', 'Только дача (Красный)', 'Полное домоседство (Зелёный)'], ok: 0 },
           { q: 'Во сколько 20 декабря наступит 25-летие?', wires: ['В 11:00 (Синий)', 'В 18:00 (Красный)', 'В 00:00 (Зелёный)'], ok: 2 },
           { q: 'Во сколько начинается сбор гостей 19 декабря 2026?', wires: ['В 11:00 (Синий)', 'В 16:00 (Красный)', 'В 21:00 (Зелёный)'], ok: 0 }
         ];
