@@ -918,34 +918,35 @@
         </div>
       </div>
 
-      <!-- TAB 4: MEME PHOTOBOOTH (5 PARODY MEMES WITH FACE SWAP) -->
+      <!-- TAB 4: COZY NEW YEAR HEARTH & SNOWGLOBE -->
       <div class="tab-pane" id="tabPhoto">
         <div class="card">
-          <div class="stamp-badge">4-я программа • Мем-фотоателье</div>
-          <h2>Вставь лица в культовые мемы</h2>
-          <p class="muted">Загрузи своё селфи — мы подставим твоё лицо и лицо именинника в известные мемы!</p>
-          <input type="file" id="boothInput" accept="image/*" capture="user" onchange="loadBoothGuestPhoto()" />
+          <div class="stamp-badge">4-я программа • Уютный уголок</div>
+          <h2>Зимний камин и снежный шар</h2>
+          <p class="muted">Просто тёплый новогодний отдых: погрейся у огня, подкинь дров или встряхни снежный шар.</p>
 
-          <div class="meme-selector" id="memeSelector">
-            <button class="meme-chip active" onclick="selectMeme(0, this)">1. Мой пездюк</button>
-            <button class="meme-chip" onclick="selectMeme(1, this)">2. Оглянулся на баню</button>
-            <button class="meme-chip" onclick="selectMeme(2, this)">3. Спор за столом</button>
-            <button class="meme-chip" onclick="selectMeme(3, this)">4. Два пассажира</button>
-            <button class="meme-chip" style="grid-column: span 2;" onclick="selectMeme(4, this)">5. Тост за спину без боли</button>
+          <div class="pill-tabs" style="grid-template-columns: repeat(3, 1fr); margin-bottom:10px;">
+            <button class="pill-btn active" onclick="setHearthMode('hearth', this)">🔥 Камин</button>
+            <button class="pill-btn" onclick="setHearthMode('globe', this)">❄️ Снежный шар</button>
+            <button class="pill-btn" onclick="setHearthMode('evening', this)">✨ Вечер</button>
           </div>
 
-          <div style="display:flex; gap:8px; margin-bottom:8px;">
-            <button class="btn btn-pine btn-sm" onclick="swapMemeRoles()">⇄ Поменять нас местами</button>
-          </div>
+          <canvas id="treeCanvas" width="600" height="580" style="width:100%; border-radius:12px; border:2px solid var(--ink); display:block; margin-bottom:10px; touch-action:none; cursor:pointer;"></canvas>
 
-          <div class="slider-row">
-            <span>Размер лица:</span>
-            <input type="range" id="boothZoom" min="0.65" max="1.6" step="0.05" value="1.0" oninput="renderPhotobooth()" />
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <button class="btn btn-red btn-sm" onclick="addFirewood()">🪵 Подкинуть дров</button>
+            <button class="btn btn-pine btn-sm" onclick="shakeSnowglobe()">❄️ Встряхнуть шар</button>
           </div>
-          <p class="muted" style="font-size:11px; margin-top:-4px;">Подправь своё лицо пальцем прямо на меме, если нужно</p>
+        </div>
 
-          <canvas id="boothCanvas" width="640" height="640" style="width:100%; border-radius:12px; border:2px solid var(--ink); display:block; margin-bottom:10px; touch-action:none;"></canvas>
-          <button class="btn btn-gold" onclick="downloadBooth()">Скачать готовый мем</button>
+        <div class="card">
+          <div class="stamp-badge">Новогоднее тепло</div>
+          <h3>Мандариновое пожелание</h3>
+          <p class="muted">Нажми на мандарин, чтобы вытянуть тёплое новогоднее пожелание:</p>
+          <div class="shaker-box" id="mandarinBox" style="cursor:pointer; flex-direction:column; gap:6px;" onclick="peelMandarin()">
+            <span style="font-size:42px;" id="mandarinIcon">🍊</span>
+            <span id="mandarinText" style="font-size:14px;">Тапни на мандарин!</span>
+          </div>
         </div>
       </div>
     </section>
@@ -956,7 +957,7 @@
     <button class="tv-btn active" onclick="switchTab('tabHome', this)">1. Главная</button>
     <button class="tv-btn" onclick="switchTab('tabGames', this)">2. Игры</button>
     <button class="tv-btn" onclick="switchTab('tabParty', this)">3. Огонёк</button>
-    <button class="tv-btn" onclick="switchTab('tabPhoto', this)">4. Мемы</button>
+    <button class="tv-btn" onclick="switchTab('tabPhoto', this)">4. Уют</button>
   </nav>
 
   <script>
@@ -1650,293 +1651,292 @@
       window.onpointerup = () => { scratching = false; };
     }
 
-    // --- STAGE 3D: 5 ORIGINAL CLASSIC MEMES FACE-SWAP STUDIO (NO AI TEMPLATES, NO VIOLENCE) ---
-    const MEME_TEMPLATES = [
-      {
-        title: '1. Мой пездюк',
-        // Classic original meme image (CORS-friendly mirror) with local photo fallback
-        src: 'https://i.imgflip.com/30b1gx.jpg',
-        topText: 'КОГДА ПРИВЁЛ ДРУГА',
-        bottomText: 'НА МОИ 25 ЛЕТ • МОЙ ПЕЗДЮК',
-        hostPhoto: 'assets/ref/3.jpg',
-        hostCrop: { sx: 0.18, sy: 0.18, sw: 0.64 },
-        slots: [
-          { x: 220, y: 185, rx: 58, ry: 74, rot: -0.04 },
-          { x: 430, y: 245, rx: 54, ry: 68, rot: 0.05 }
-        ],
-        fallbackScene: 'yard'
-      },
-      {
-        title: '2. Оглянулся на баню и стол',
-        src: 'https://i.imgflip.com/1ur9b0.jpg',
-        topText: 'ОБЕЩАЛ ЗАЙТИ НА ПОЛЧАСА',
-        bottomText: 'УВИДЕЛ БАНЮ, ЛАЗАНЬЮ И МОРС',
-        hostPhoto: 'assets/ref/2.jpg',
-        hostCrop: { sx: 0.22, sy: 0.14, sw: 0.56 },
-        slots: [
-          { x: 495, y: 245, rx: 46, ry: 58, rot: 0.05 },
-          { x: 355, y: 210, rx: 52, ry: 64, rot: -0.08 }
-        ],
-        fallbackScene: 'street'
-      },
-      {
-        title: '3. Спор за праздничным столом',
-        src: 'https://i.imgflip.com/345v97.jpg',
-        topText: 'ГОСТЬ В 22:00: ПОРА ДОМОЙ!',
-        bottomText: 'ИМЕНИННИК В 00:00 ЗА ЛАЗАНЬЕЙ:',
-        hostPhoto: 'assets/child/1.jpg',
-        hostCrop: { sx: 0.44, sy: 0.52, sw: 0.36 },
-        slots: [
-          { x: 485, y: 295, rx: 64, ry: 76, rot: 0.03 },
-          { x: 165, y: 235, rx: 58, ry: 72, rot: -0.06 }
-        ],
-        fallbackScene: 'table'
-      },
-      {
-        title: '4. Два пассажира в автобусе',
-        src: 'https://i.imgflip.com/5c7lwq.png',
-        topText: 'ОПОЗДАЛ И ПОШЁЛ В БАНЮ  |  ПРИШЁЛ В 11:00',
-        bottomText: 'ОБА СЧАСТЛИВЫ НА 25-ЛЕТИИ!',
-        hostPhoto: 'assets/ref/4.jpg',
-        hostCrop: { sx: 0.22, sy: 0.18, sw: 0.56 },
-        slots: [
-          { x: 470, y: 270, rx: 56, ry: 70, rot: 0.04 },
-          { x: 170, y: 275, rx: 56, ry: 70, rot: -0.04 }
-        ],
-        fallbackScene: 'bus'
-      },
-      {
-        title: '5. Тост за 25 лет (Ди Каприо)',
-        src: 'https://i.imgflip.com/43a45p.png',
-        topText: 'КОГДА В 25 ЛЕТ СПИНА НЕ БОЛИТ',
-        bottomText: 'ТЬФУ-ТЬФУ-ТЬФУ • ЗА ЭТО ВЫПЬЕМ!',
-        hostPhoto: 'assets/ref/5.jpg',
-        hostCrop: { sx: 0.24, sy: 0.16, sw: 0.52 },
-        slots: [
-          { x: 225, y: 245, rx: 60, ry: 75, rot: -0.04 },
-          { x: 430, y: 255, rx: 58, ry: 72, rot: 0.05 }
-        ],
-        fallbackScene: 'toast'
-      }
-    ];
+    // --- STAGE 3D: COZY NEW YEAR HEARTH, SNOWGLOBE & WISHES ---
+    let hearthMode = 'hearth';
+    let fireBoost = 1.0;
+    let snowBurst = 1.0;
+    let cozyEventsBound = false;
+    let sparks = [];
+    let globeFlakes = [];
 
-    let currentMemeIdx = 0;
-    let swapRoles = false;
-    let guestBoothImg = null;
-    let guestOffsetX = 0;
-    let guestOffsetY = 0;
-    let boothEventsBound = false;
+    for (let i = 0; i < 48; i++) {
+      globeFlakes.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.8 + Math.random() * 2.8,
+        sp: 0.002 + Math.random() * 0.004,
+        drift: Math.random() * Math.PI * 2
+      });
+    }
 
-    function selectMeme(idx, btn) {
-      currentMemeIdx = idx;
-      guestOffsetX = 0;
-      guestOffsetY = 0;
-      document.querySelectorAll('.meme-chip').forEach(c => c.classList.remove('active'));
+    function setHearthMode(mode, btn) {
+      hearthMode = mode;
+      document.querySelectorAll('#tabPhoto .pill-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       renderPhotobooth();
     }
 
-    function swapMemeRoles() {
-      swapRoles = !swapRoles;
-      guestOffsetX = 0;
-      guestOffsetY = 0;
+    function addFirewood() {
+      fireBoost = Math.min(1.6, fireBoost + 0.25);
+      if (navigator.vibrate) navigator.vibrate(25);
+      for (let i = 0; i < 18; i++) {
+        sparks.push({
+          x: 250 + Math.random() * 100,
+          y: 390 + Math.random() * 30,
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: -2.2 - Math.random() * 3.8,
+          life: 1.0,
+          color: Math.random() < 0.5 ? '#ffd24d' : '#ff6a2b'
+        });
+      }
       renderPhotobooth();
     }
 
-    function loadBoothGuestPhoto() {
-      const fileInput = document.getElementById('boothInput');
-      if (!fileInput || !fileInput.files || !fileInput.files[0]) return;
-      const r = new FileReader();
-      r.onload = () => {
-        const im = new Image();
-        im.onload = () => {
-          guestBoothImg = im;
-          guestOffsetX = 0;
-          guestOffsetY = 0;
-          renderPhotobooth();
-        };
-        im.src = r.result;
-      };
-      r.readAsDataURL(fileInput.files[0]);
+    function shakeSnowglobe() {
+      snowBurst = 2.6;
+      if (navigator.vibrate) navigator.vibrate([30, 20, 40]);
+      globeFlakes.forEach(fl => {
+        fl.y = Math.random() * 0.75;
+        fl.x = Math.random();
+      });
+      renderPhotobooth();
     }
 
     function initBoothCanvasEvents() {
-      if (boothEventsBound) return;
-      const canvas = document.getElementById('boothCanvas');
+      if (cozyEventsBound) return;
+      const canvas = document.getElementById('treeCanvas');
       if (!canvas) return;
-      boothEventsBound = true;
-      let dragging = false, startX = 0, startY = 0;
-      canvas.addEventListener('pointerdown', e => {
-        dragging = true;
-        startX = e.clientX - guestOffsetX;
-        startY = e.clientY - guestOffsetY;
-      });
-      canvas.addEventListener('pointermove', e => {
-        if (!dragging) return;
-        guestOffsetX = e.clientX - startX;
-        guestOffsetY = e.clientY - startY;
-        renderPhotobooth();
-      });
-      window.addEventListener('pointerup', () => { dragging = false; });
-    }
-
-    function drawHeadSwap(ctx, img, slot, cropCfg, zoom, offX, offY, placeholderLabel) {
-      const rx = slot.rx * zoom;
-      const ry = slot.ry * zoom;
-      const cx = slot.x + offX;
-      const cy = slot.y + offY;
-
-      const off = document.createElement('canvas');
-      off.width = Math.ceil(rx * 2.4);
-      off.height = Math.ceil(ry * 2.4);
-      const octx = off.getContext('2d');
-      const ocx = off.width / 2;
-      const ocy = off.height / 2;
-
-      octx.save();
-      octx.beginPath();
-      octx.ellipse(ocx, ocy, rx, ry, 0, 0, Math.PI * 2);
-      octx.clip();
-
-      if (img && img.complete && img.naturalWidth) {
-        if (cropCfg) {
-          const sx = img.width * cropCfg.sx;
-          const sy = img.height * cropCfg.sy;
-          const sw = img.width * cropCfg.sw;
-          const sh = sw * (ry / rx);
-          octx.drawImage(img, sx, sy, sw, sh, ocx - rx, ocy - ry, rx * 2, ry * 2);
-        } else {
-          const scale = Math.max((rx * 2) / img.width, (ry * 2) / img.height) * 1.25;
-          const dw = img.width * scale;
-          const dh = img.height * scale;
-          octx.drawImage(img, ocx - dw / 2, ocy - dh * 0.42, dw, dh);
-        }
-      } else {
-        octx.fillStyle = '#eadcc3';
-        octx.fillRect(ocx - rx, ocy - ry, rx * 2, ry * 2);
-        octx.fillStyle = '#241914';
-        octx.font = 'bold 14px monospace';
-        octx.textAlign = 'center';
-        octx.fillText(placeholderLabel, ocx, ocy + 5);
-      }
-      octx.restore();
-
-      octx.globalCompositeOperation = 'destination-in';
-      const grad = octx.createRadialGradient(ocx, ocy, rx * 0.72, ocx, ocy, Math.max(rx, ry) * 1.05);
-      grad.addColorStop(0, 'rgba(0,0,0,1)');
-      grad.addColorStop(0.84, 'rgba(0,0,0,0.95)');
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      octx.fillStyle = grad;
-      octx.fillRect(0, 0, off.width, off.height);
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(slot.rot || 0);
-      ctx.shadowColor = 'rgba(0,0,0,0.45)';
-      ctx.shadowBlur = 10;
-      ctx.drawImage(off, -ocx, -ocy);
-      ctx.restore();
-    }
-
-    function drawMemeCaption(ctx, text, x, y, maxW, fontSize) {
-      ctx.save();
-      ctx.font = `900 ${fontSize}px Impact, "Arial Black", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#000000';
-      ctx.strokeText(text, x, y, maxW);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(text, x, y, maxW);
-      ctx.restore();
-    }
-
-    function drawOriginalFallbackScene(ctx, W, H, meme) {
-      // Clean comic-style original backdrop if offline/blocked
-      const palettes = {
-        yard: ['#4a6b82', '#263845'],
-        street: ['#3b6e5c', '#18332a'],
-        table: ['#7a3b2e', '#331610'],
-        bus: ['#354f6b', '#162330'],
-        toast: ['#6b4c1e', '#261a08']
-      };
-      const pal = palettes[meme.fallbackScene] || ['#1e4d3b', '#0d1f1c'];
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, pal[0]);
-      g.addColorStop(1, pal[1]);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-
-      if (meme.fallbackScene === 'table' || meme.fallbackScene === 'bus') {
-        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(W / 2, 80);
-        ctx.lineTo(W / 2, H - 80);
-        ctx.stroke();
-      }
-
-      meme.slots.forEach((s, idx) => {
-        ctx.fillStyle = idx === 0 ? '#1b1715' : '#b82924';
-        ctx.beginPath();
-        ctx.ellipse(s.x, s.y + 165, 92, 115, 0, Math.PI, Math.PI * 2);
-        ctx.fill();
+      cozyEventsBound = true;
+      canvas.addEventListener('pointerdown', () => {
+        if (hearthMode === 'globe') shakeSnowglobe();
+        else addFirewood();
       });
     }
 
     function renderPhotobooth() {
-      const canvas = document.getElementById('boothCanvas');
+      const canvas = document.getElementById('treeCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const W = canvas.width, H = canvas.height;
-      const meme = MEME_TEMPLATES[currentMemeIdx];
-      const zoom = parseFloat(document.getElementById('boothZoom')?.value || '1.0');
+      const t = Date.now() / 400;
 
-      const tplImg = new Image();
-      tplImg.crossOrigin = 'anonymous';
-      tplImg.src = meme.src;
+      fireBoost = Math.max(1.0, fireBoost - 0.004);
+      snowBurst = Math.max(1.0, snowBurst - 0.02);
 
-      const hostImg = new Image();
-      hostImg.src = meme.hostPhoto;
+      // Warm cozy room backdrop
+      const roomGrad = ctx.createRadialGradient(W / 2, 260, 40, W / 2, 300, 430);
+      if (hearthMode === 'hearth') {
+        roomGrad.addColorStop(0, '#3b2419');
+        roomGrad.addColorStop(1, '#120d0b');
+      } else if (hearthMode === 'globe') {
+        roomGrad.addColorStop(0, '#1d3b42');
+        roomGrad.addColorStop(1, '#0c181c');
+      } else {
+        roomGrad.addColorStop(0, '#2c3d2b');
+        roomGrad.addColorStop(1, '#101a12');
+      }
+      ctx.fillStyle = roomGrad;
+      ctx.fillRect(0, 0, W, H);
 
-      const paint = () => {
-        if (tplImg.complete && tplImg.naturalWidth) {
-          // Cover-crop original meme photo into 640x640 canvas
-          const scale = Math.max(W / tplImg.width, H / tplImg.height);
-          const dw = tplImg.width * scale;
-          const dh = tplImg.height * scale;
-          ctx.drawImage(tplImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
-        } else {
-          drawOriginalFallbackScene(ctx, W, H, meme);
-        }
+      // Soft warm fairy lights along top
+      const lightColors = ['#ffd24d', '#ff7b54', '#ffeaa7', '#74b9ff'];
+      for (let i = 0; i < 14; i++) {
+        const lx = 45 + i * 39;
+        const ly = 34 + Math.sin(i * 0.6) * 8;
+        const alpha = 0.55 + 0.45 * Math.sin(t * 1.8 + i);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = lightColors[i % lightColors.length];
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = lightColors[i % lightColors.length];
+        ctx.beginPath();
+        ctx.arc(lx, ly, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
-        const hostSlot = swapRoles ? meme.slots[1] : meme.slots[0];
-        const guestSlot = swapRoles ? meme.slots[0] : meme.slots[1];
+      // Draw brick fireplace / hearth in center-bottom
+      ctx.fillStyle = '#4a2b22';
+      ctx.beginPath();
+      ctx.roundRect(130, 260, 340, 210, 14);
+      ctx.fill();
 
-        drawHeadSwap(ctx, hostImg, hostSlot, meme.hostCrop, 1.0, 0, 0, 'Я');
-        drawHeadSwap(ctx, guestBoothImg, guestSlot, null, zoom, guestOffsetX, guestOffsetY, 'ТЫ');
+      // Mantelpiece shelf
+      ctx.fillStyle = '#7a4928';
+      ctx.beginPath();
+      ctx.roundRect(105, 240, 390, 26, 8);
+      ctx.fill();
 
-        drawMemeCaption(ctx, meme.topText, W / 2, 52, W - 36, 30);
-        drawMemeCaption(ctx, meme.bottomText, W / 2, H - 26, W - 36, 30);
-      };
+      // Snowglobe sitting on the mantelpiece!
+      const gx = 415, gy = 178, gr = 56;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(180, 230, 255, 0.16)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255, 250, 240, 0.55)';
+      ctx.stroke();
 
-      let pending = 2;
-      const done = () => { if (--pending <= 0) paint(); };
-      tplImg.onload = done;
-      tplImg.onerror = done;
-      hostImg.onload = done;
-      hostImg.onerror = done;
+      // Mini pine inside snowglobe
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr - 4, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#1b4d38';
+      ctx.beginPath();
+      ctx.moveTo(gx, gy - 26);
+      ctx.lineTo(gx + 26, gy + 18);
+      ctx.lineTo(gx - 26, gy + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#f7efe0';
+      ctx.fillRect(gx - gr, gy + 16, gr * 2, 42);
+
+      // Snowflakes inside globe
+      ctx.fillStyle = '#ffffff';
+      globeFlakes.forEach(fl => {
+        fl.y += fl.sp * snowBurst;
+        fl.x += Math.sin(t + fl.drift) * 0.0025;
+        if (fl.y > 0.85) { fl.y = 0.08; fl.x = Math.random(); }
+        const fx = (gx - gr + 8) + fl.x * (gr * 2 - 16);
+        const fy = (gy - gr + 8) + fl.y * (gr * 1.45);
+        ctx.beginPath();
+        ctx.arc(fx, fy, fl.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Snowglobe wooden base
+      ctx.fillStyle = '#5c3424';
+      ctx.beginPath();
+      ctx.roundRect(gx - 34, gy + gr - 6, 68, 16, 5);
+      ctx.fill();
+      ctx.restore();
+
+      // Cozy mug on left side of mantelpiece
+      ctx.fillStyle = '#b82924';
+      ctx.beginPath();
+      ctx.roundRect(155, 198, 44, 42, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#b82924';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(201, 219, 10, -Math.PI / 2, Math.PI / 2);
+      ctx.stroke();
+
+      // Warm steam rising from mug
+      ctx.strokeStyle = 'rgba(255, 250, 240, 0.35)';
+      ctx.lineWidth = 2;
+      for (let s = 0; s < 2; s++) {
+        ctx.beginPath();
+        const sx0 = 168 + s * 16;
+        ctx.moveTo(sx0, 188);
+        ctx.quadraticCurveTo(sx0 + Math.sin(t * 2 + s) * 8, 168, sx0, 148);
+        ctx.stroke();
+      }
+
+      // Fireplace arch opening
+      ctx.fillStyle = '#140c09';
+      ctx.beginPath();
+      ctx.roundRect(175, 315, 250, 155, [90, 90, 6, 6]);
+      ctx.fill();
+
+      // Logs
+      ctx.fillStyle = '#3d1f14';
+      ctx.save();
+      ctx.translate(275, 448);
+      ctx.rotate(-0.18);
+      ctx.fillRect(-48, -10, 96, 20);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(325, 448);
+      ctx.rotate(0.18);
+      ctx.fillRect(-48, -10, 96, 20);
+      ctx.restore();
+
+      // Animated warm flames
+      const flameH = (68 + Math.sin(t * 4.5) * 10) * fireBoost;
+      const glowGrad = ctx.createRadialGradient(300, 405, 10, 300, 395, 130 * fireBoost);
+      glowGrad.addColorStop(0, 'rgba(255, 175, 50, 0.32)');
+      glowGrad.addColorStop(1, 'rgba(255, 120, 20, 0)');
+      ctx.fillStyle = glowGrad;
+      ctx.beginPath();
+      ctx.arc(300, 400, 130 * fireBoost, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tongues = [
+        { x: 270, w: 34, h: flameH * 0.85, c: '#ff6a1a' },
+        { x: 330, w: 34, h: flameH * 0.85, c: '#ff6a1a' },
+        { x: 300, w: 46, h: flameH * 1.05, c: '#ff9f1c' },
+        { x: 300, w: 24, h: flameH * 0.65, c: '#fff099' }
+      ];
+      tongues.forEach((fg, idx) => {
+        const sway = Math.sin(t * 6 + idx * 1.4) * 7;
+        ctx.fillStyle = fg.c;
+        ctx.beginPath();
+        ctx.moveTo(fg.x - fg.w / 2, 442);
+        ctx.quadraticCurveTo(fg.x + sway, 442 - fg.h * 0.65, fg.x + sway * 1.3, 442 - fg.h);
+        ctx.quadraticCurveTo(fg.x + fg.w / 2, 442 - fg.h * 0.45, fg.x + fg.w / 2, 442);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Rising sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= 0.03;
+        if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Warm holiday card border & cozy caption
+      ctx.strokeStyle = '#d4a13b';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, W - 20, H - 20);
+
+      ctx.fillStyle = 'rgba(247, 239, 224, 0.95)';
+      ctx.fillRect(32, H - 76, W - 64, 46);
+      ctx.strokeStyle = '#b82924';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(32, H - 76, W - 64, 46);
+
+      ctx.fillStyle = '#241914';
+      ctx.font = 'bold 18px Georgia';
+      ctx.textAlign = 'center';
+      ctx.fillText('С НАСТУПАЮЩИМ НОВЫМ ГОДОМ • ТЕПЛА И УЮТА', W / 2, H - 47);
     }
 
-    function downloadBooth() {
-      try {
-        const link = document.createElement('a');
-        link.download = `Mem_25_let_${currentMemeIdx + 1}.png`;
-        link.href = document.getElementById('boothCanvas').toDataURL('image/png');
-        link.click();
-      } catch (e) {
-        alert('Сделай скриншот экрана, чтобы сохранить этот мем!');
-      }
+    const MANDARIN_FORTUNES = [
+      'Пусть в новом году дома всегда будет тепло, светло и пахнет мандаринами с корицей!',
+      'Желаю лёгких дорог, удачных совпадений и поводов улыбаться каждый день.',
+      'Пусть следующий год принесёт крепкое здоровье, спокойствие и приятные сюрпризы.',
+      'Самый уютный вечер — тот, где рядом близкие люди, горячий чай и нет никакой спешки.',
+      'Пусть все загаданные под бой курантов желания исполнятся красиво и вовремя!',
+      'Больше маленьких радостей, добрых новостей и солнечных дней даже посреди зимы.'
+    ];
+    let mandarinIdx = 0;
+
+    function peelMandarin() {
+      if (navigator.vibrate) navigator.vibrate([30, 30, 50]);
+      const box = document.getElementById('mandarinBox');
+      const icon = document.getElementById('mandarinIcon');
+      const text = document.getElementById('mandarinText');
+      box.classList.remove('shake');
+      void box.offsetWidth;
+      box.classList.add('shake');
+      icon.textContent = '✨🍊✨';
+      text.textContent = MANDARIN_FORTUNES[mandarinIdx % MANDARIN_FORTUNES.length];
+      mandarinIdx++;
     }
 
     // --- STAGE 4 & 5: ALL 8 MINI-GAMES + LOCAL LEADERBOARD ---
